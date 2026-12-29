@@ -30,7 +30,10 @@ function Resolve-RepositoryPath {
 
     & git -C $BasePath rev-parse --is-inside-work-tree *> $null
     if ($LASTEXITCODE -eq 0) {
-        return (& git -C $BasePath rev-parse --show-toplevel 2>$null)
+        # PowerShell 5.1 can decode Git's UTF-8 output using the console code page,
+        # corrupting paths with accents (for example, Familia with an accented i).
+        # The original .NET path retains the correct Unicode characters.
+        return $BasePath
     }
 
     $gitMarker = Get-ChildItem -LiteralPath $BasePath -Filter ".git" -Force -Recurse -ErrorAction SilentlyContinue |
